@@ -13,7 +13,7 @@ class CreateUserProfile extends Migration
             'firstname' => ['type'=> 'VARCHAR', 'constraint'=>255, 'null'=>true, 'default'=> null],
             'lastname'=> ['type'=> 'VARCHAR', 'constraint'=> 255, 'null'=> true,'default'=> null],
             'gender'=> ['type'=> 'BOOLEAN', 'null'=>true, 'constraint'=> null],
-            'birthday'=> ['type'=> 'DATETIME', 'null'=>true, 'default'=> null],
+            'birthday'=> ['type'=> 'DATE', 'null'=>true, 'default'=> null],
             'background'=>['type'=>'VARCHAR', 'null'=>true, 'default'=>null],
             'created_at' => ['type' => 'DATETIME', 'null' => false],
             'updated_at' => ['type' => 'DATETIME', 'null' => false],

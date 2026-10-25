@@ -12,7 +12,7 @@ class CreateUser extends Migration
             'username' => ['type' => 'VARCHAR', 'null'=> false,'constraint'=> 32],
             'email' => ['type' => 'VARCHAR', 'constraint' => 255, 'unique' => true],
             'avatar' => ['type'=> 'VARCHAR','constraint'=> 11,'null'=> true],
-            'role' => ['type' => 'INT','default'=> 3,'null'=> false],
+            'role' => ['type' => 'TINYINY','default'=> 3,'null'=> false],
             'password' => ['type' => 'VARCHAR', 'constraint' => 255],
             'created_at' => ['type' => 'DATETIME', 'null' => false],
             'updated_at' => ['type' => 'DATETIME', 'null' => false],
