@@ -11,6 +11,8 @@ Route::get('/profile', function () { return view('pages.profile'); })->name('pro
 
 #Group
 Route::get('/groups', function () { return view('pages.group.group'); })->name('groups');
+Route::get('/messages', function () { return view('pages.messages'); })->name('messages');
+Route::get('/notifications', function () { return view('pages.notifications'); })->name('notifications');
 
 #Authentication
 Route::get('/register', function(){return view('pages.auth.register');})->name('register.form');

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Facebook' }}</title>
+    <title>{{ $title ?? 'Gather' }}</title>
     @vite(['resources/css/index.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#f0f2f5] text-[#1c1e21] antialiased">

@@ -56,9 +56,161 @@ function createPost(content) {
   return post;
 }
 
+function updateUnreadCount(selector, count) {
+  const badge = document.querySelector(selector);
+  if (badge) {
+    badge.textContent = String(count);
+    badge.classList.toggle("hidden", count === 0);
+  }
+}
+
+function refreshConversationUnreadCount() {
+  const count = document.querySelectorAll('[data-conversation][data-unread="true"]').length;
+  updateUnreadCount("[data-inbox-unread-count]", count);
+}
+
+function appendThreadMessage(container, text, { outgoing = false, initial = "", color = "amber" } = {}) {
+  const row = document.createElement("div");
+  row.className = outgoing ? "thread-message-row thread-message-row--outgoing" : "thread-message-row";
+
+  if (!outgoing) {
+    const avatar = document.createElement("span");
+    avatar.className = `conversation-avatar conversation-avatar--small avatar-${color}`;
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = initial;
+    row.append(avatar);
+  }
+
+  const bubble = document.createElement("p");
+  bubble.className = outgoing ? "thread-bubble thread-bubble--outgoing" : "thread-bubble thread-bubble--incoming";
+  bubble.textContent = text;
+  row.append(bubble);
+  container.append(row);
+}
+
 document.addEventListener("click", async (event) => {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
+
+  const conversation = target.closest("[data-conversation]");
+  if (conversation) {
+    document.querySelectorAll("[data-conversation]").forEach((item) => {
+      const selected = item === conversation;
+      item.classList.toggle("is-selected", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+
+    const name = conversation.dataset.name ?? "Conversation";
+    const initial = conversation.dataset.initial ?? name.charAt(0);
+    const color = conversation.dataset.color ?? "amber";
+    const preview = conversation.dataset.preview ?? "";
+    const avatar = document.querySelector("[data-thread-avatar]");
+    const heading = document.querySelector("[data-thread-name]");
+    const status = document.querySelector("[data-thread-status]");
+    const thread = document.querySelector("[data-thread-messages]");
+
+    if (avatar) {
+      avatar.className = `conversation-avatar avatar-${color}`;
+      avatar.textContent = initial;
+    }
+    if (heading) heading.textContent = name;
+    if (status) status.textContent = conversation.dataset.status ?? "";
+    const threadPanel = thread?.closest(".inbox-thread");
+    if (threadPanel) threadPanel.setAttribute("aria-label", `Conversation with ${name}`);
+    if (thread) {
+      thread.replaceChildren();
+      const date = document.createElement("p");
+      date.className = "thread-date";
+      date.textContent = "Recent messages";
+      thread.append(date);
+      appendThreadMessage(thread, preview, { initial, color });
+      appendThreadMessage(thread, "Thanks for letting me know!", { outgoing: true });
+    }
+
+    if (conversation.dataset.unread === "true") {
+      conversation.dataset.unread = "false";
+      refreshConversationUnreadCount();
+    }
+    return;
+  }
+
+  const inboxFilter = target.closest("[data-inbox-filter]");
+  if (inboxFilter) {
+    document.querySelectorAll("[data-inbox-filter]").forEach((button) => {
+      const selected = button === inboxFilter;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    const unreadOnly = inboxFilter.dataset.inboxFilter === "unread";
+    const query = document.querySelector("[data-conversation-search]")?.value.trim().toLocaleLowerCase() ?? "";
+    let visibleCount = 0;
+    document.querySelectorAll("[data-conversation]").forEach((item) => {
+      const matchesUnread = !unreadOnly || item.dataset.unread === "true";
+      const matchesQuery = item.textContent.toLocaleLowerCase().includes(query);
+      const visible = matchesUnread && matchesQuery;
+      item.classList.toggle("hidden", !visible);
+      if (visible) visibleCount += 1;
+    });
+    document.querySelector("[data-conversation-empty]")?.classList.toggle("hidden", visibleCount > 0);
+    return;
+  }
+
+  const notificationFilter = target.closest("[data-notification-filter]");
+  if (notificationFilter) {
+    document.querySelectorAll("[data-notification-filter]").forEach((button) => {
+      const selected = button === notificationFilter;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-selected", String(selected));
+    });
+    const unreadOnly = notificationFilter.dataset.notificationFilter === "unread";
+    let visibleCount = 0;
+    document.querySelectorAll("[data-notification]").forEach((item) => {
+      const visible = !unreadOnly || item.dataset.unread === "true";
+      item.classList.toggle("hidden", !visible);
+      if (visible) visibleCount += 1;
+    });
+    document.querySelector("[data-notification-empty]")?.classList.toggle("hidden", visibleCount > 0);
+    return;
+  }
+
+  const notificationRead = target.closest("[data-notification-read]");
+  if (notificationRead) {
+    const item = notificationRead.closest("[data-notification]");
+    if (item) {
+      item.dataset.unread = "false";
+      item.classList.remove("is-unread");
+      notificationRead.setAttribute("aria-label", "Notification options");
+      updateUnreadCount("[data-notification-unread-count]", document.querySelectorAll('[data-notification][data-unread="true"]').length);
+      if (document.querySelector('[data-notification-filter="unread"]')?.getAttribute("aria-selected") === "true") {
+        item.classList.add("hidden");
+      }
+    }
+    return;
+  }
+
+  if (target.closest("[data-notifications-read-all]")) {
+    document.querySelectorAll("[data-notification]").forEach((item) => {
+      item.dataset.unread = "false";
+      item.classList.remove("is-unread");
+    });
+    updateUnreadCount("[data-notification-unread-count]", 0);
+    if (document.querySelector('[data-notification-filter="unread"]')?.getAttribute("aria-selected") === "true") {
+      document.querySelectorAll("[data-notification]").forEach((item) => item.classList.add("hidden"));
+      document.querySelector("[data-notification-empty]")?.classList.remove("hidden");
+    }
+    return;
+  }
+
+  if (target.closest("[data-message-new]")) {
+    document.querySelector("[data-conversation-search]")?.focus();
+    showToast("Search your conversations to find someone to message");
+    return;
+  }
+
+  if (target.closest("[data-notification-preferences]")) {
+    showToast("Notification preferences are not available yet");
+    return;
+  }
 
   const menuToggle = target.closest("[data-menu-toggle]");
   if (menuToggle) {
@@ -118,7 +270,24 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
 
-  if (form.matches("[data-post-form]")) {
+  if (form.matches("[data-message-form]")) {
+    event.preventDefault();
+    const input = form.querySelector("[name='message']");
+    const content = input?.value.trim();
+    const thread = document.querySelector("[data-thread-messages]");
+    if (!content || !thread) return;
+
+    appendThreadMessage(thread, content, { outgoing: true });
+    input.value = "";
+    thread.scrollTop = thread.scrollHeight;
+
+    const selectedConversation = document.querySelector("[data-conversation].is-selected");
+    const preview = selectedConversation?.querySelector(".conversation-preview");
+    const time = selectedConversation?.querySelector(".conversation-time");
+    if (preview) preview.textContent = content;
+    if (time) time.textContent = "now";
+    input.focus();
+  } else if (form.matches("[data-post-form]")) {
     event.preventDefault();
     const input = form.querySelector("[name='post']");
     const content = input?.value.trim();
@@ -157,7 +326,24 @@ document.addEventListener("submit", (event) => {
 
 document.addEventListener("input", (event) => {
   const input = event.target;
-  if (!(input instanceof HTMLInputElement) || !input.matches("[data-post-search]")) return;
+  if (!(input instanceof HTMLInputElement)) return;
+
+  if (input.matches("[data-conversation-search]")) {
+    const query = input.value.trim().toLocaleLowerCase();
+    const unreadOnly = document.querySelector('[data-inbox-filter].is-active')?.dataset.inboxFilter === "unread";
+    let visibleCount = 0;
+    document.querySelectorAll("[data-conversation]").forEach((conversation) => {
+      const matchesQuery = conversation.textContent.toLocaleLowerCase().includes(query);
+      const matchesUnread = !unreadOnly || conversation.dataset.unread === "true";
+      const visible = matchesQuery && matchesUnread;
+      conversation.classList.toggle("hidden", !visible);
+      if (visible) visibleCount += 1;
+    });
+    document.querySelector("[data-conversation-empty]")?.classList.toggle("hidden", visibleCount > 0);
+    return;
+  }
+
+  if (!input.matches("[data-post-search]")) return;
 
   const query = input.value.trim().toLocaleLowerCase();
   document.querySelectorAll("[data-feed] [data-post-card]").forEach((post) => {

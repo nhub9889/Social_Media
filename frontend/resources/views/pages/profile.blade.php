@@ -1,4 +1,4 @@
-<x-layouts.main title="Your profile | Facebook">
+<x-layouts.main title="Your profile | Gather">
     <x-atoms.navbar />
     <main class="mx-auto max-w-[1120px] px-3 pb-10 sm:px-5">
         <section class="overflow-hidden rounded-b-xl bg-white shadow-sm">

@@ -1,4 +1,4 @@
-<x-layouts.main title="Facebook - Home">
+<x-layouts.main title="Gather - Home">
     <x-atoms.navbar />
 
     <main class="feed-layout">
@@ -12,9 +12,17 @@
                     <span class="grid size-9 place-items-center rounded-full bg-blue-100 text-lg">👥</span>
                     <span>Friends</span>
                 </a>
-                <a href="#" class="flex items-center gap-3 rounded-lg p-3 font-semibold hover:bg-white">
+                <a href="{{ route('groups') }}" class="flex items-center gap-3 rounded-lg p-3 font-semibold hover:bg-white">
                     <span class="grid size-9 place-items-center rounded-full bg-purple-100 text-lg">👥</span>
                     <span>Groups</span>
+                </a>
+                <a href="{{ route('messages') }}" class="flex items-center gap-3 rounded-lg p-3 font-semibold hover:bg-white">
+                    <span class="grid size-9 place-items-center rounded-full bg-sky-100 text-lg">💬</span>
+                    <span>Messages</span>
+                </a>
+                <a href="{{ route('notifications') }}" class="flex items-center gap-3 rounded-lg p-3 font-semibold hover:bg-white">
+                    <span class="grid size-9 place-items-center rounded-full bg-amber-100 text-lg">🔔</span>
+                    <span>Notifications</span>
                 </a>
                 <a href="#" class="flex items-center gap-3 rounded-lg p-3 font-semibold hover:bg-white">
                     <span class="grid size-9 place-items-center rounded-full bg-green-100 text-lg">🛍️</span>

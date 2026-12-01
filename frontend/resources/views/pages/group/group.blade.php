@@ -1,4 +1,4 @@
-<x-layouts.main title="Groups | Facebook">
+<x-layouts.main title="Groups | Gather">
     <x-atoms.navbar />
 
     <main class="groups-layout">

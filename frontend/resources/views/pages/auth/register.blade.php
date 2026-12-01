@@ -2,7 +2,7 @@
     <main class="auth-background flex min-h-screen flex-col">
         <div class="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-4 py-10">
             <div class="mb-5 text-center">
-                <a href="/" class="text-5xl font-bold tracking-tight text-[#0866ff]">facebook</a>
+                <a href="/" class="text-5xl font-bold tracking-tight text-[#0866ff]">gather</a>
             </div>
             <section class="auth-card">
                 <header class="border-b border-[#dadde1] px-5 py-4 text-center">

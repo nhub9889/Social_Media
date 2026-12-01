@@ -1,8 +1,8 @@
-<x-layouts.main title="Log in to Facebook">
+<x-layouts.main title="Log in to Gather">
     <main class="auth-background flex min-h-screen flex-col">
         <div class="mx-auto grid w-full max-w-5xl flex-1 items-center gap-10 px-5 py-12 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
             <section class="text-center md:text-left">
-                <a href="/" class="text-5xl font-bold tracking-tight text-[#0866ff] sm:text-6xl">facebook</a>
+                <a href="/" class="text-5xl font-bold tracking-tight text-[#0866ff] sm:text-6xl">gather</a>
                 <p class="mx-auto mt-4 max-w-lg text-xl leading-8 text-[#1c1e21] sm:text-2xl md:mx-0">Connect with friends and the world around you.</p>
             </section>
 
